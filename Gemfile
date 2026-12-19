@@ -75,7 +75,7 @@ gem "simple_calendar", "~> 3.1"
 
 gem "googleauth", "~> 1.17"
 
-gem "webmock", "~> 3.34", group: :test
+gem "webmock", "~> 3.42", group: :test
 
 gem "mocha", "~> 3.0", group: :test
 
