@@ -69,13 +69,13 @@ gem "graphiql-rails", "~> 1.10"
 
 gem "bcrypt", "~> 3.1"
 
-gem "kaminari", "~> 1.2"
+gem "kaminari", "~> 1.3"
 
 gem "simple_calendar", "~> 3.1"
 
 gem "googleauth", "~> 1.17"
 
-gem "webmock", "~> 3.34", group: :test
+gem "webmock", "~> 3.42", group: :test
 
 gem "mocha", "~> 3.0", group: :test
 
