@@ -73,7 +73,7 @@ gem "kaminari", "~> 1.3"
 
 gem "simple_calendar", "~> 3.1"
 
-gem "googleauth", "~> 1.17"
+gem "googleauth", "~> 1.18"
 
 gem "webmock", "~> 3.42", group: :test
 
