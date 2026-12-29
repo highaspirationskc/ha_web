@@ -2,7 +2,7 @@
 
 module Mutations
   module EventTypes
-    class DeleteEventType < AuthenticatedMutation
+    class DeleteEventType < AdminMutation
       graphql_name "DeleteEventType"
       description "Delete an event type"
 

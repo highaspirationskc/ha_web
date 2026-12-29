@@ -2,7 +2,7 @@
 
 module Mutations
   module Teams
-    class UpdateTeam < AuthenticatedMutation
+    class UpdateTeam < AdminMutation
       description "Update an existing team"
 
       argument :input, Types::UpdateTeamInput, required: true

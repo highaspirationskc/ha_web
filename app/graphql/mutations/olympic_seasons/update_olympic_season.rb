@@ -2,7 +2,7 @@
 
 module Mutations
   module OlympicSeasons
-    class UpdateOlympicSeason < AuthenticatedMutation
+    class UpdateOlympicSeason < AdminMutation
       description "Update an existing olympic season"
 
       argument :input, Types::UpdateOlympicSeasonInput, required: true

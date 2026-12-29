@@ -2,7 +2,7 @@
 
 module Mutations
   module EventLogs
-    class UpdateEventLog < AuthenticatedMutation
+    class UpdateEventLog < AdminMutation
       description "Update an existing event log"
 
       argument :input, Types::UpdateEventLogInput, required: true
