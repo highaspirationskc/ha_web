@@ -37,7 +37,8 @@ class MessagesQueriesTest < ActiveSupport::TestCase
 
     assert_equal 1, inbox.length
     assert_equal "Inbox Message", inbox.first["subject"]
-    assert_equal @admin.email, inbox.first.dig("author", "email")
+    assert_equal @admin.id.to_s, inbox.first.dig("author", "id")
+    assert_nil inbox.first.dig("author", "email")
   end
 
   test "inbox excludes archived messages" do
@@ -370,9 +371,10 @@ class MessagesQueriesTest < ActiveSupport::TestCase
     result = execute_graphql(query, context: { current_user: @mentor })
     users = result.dig("data", "messageableUsers")
 
-    emails = users.map { |u| u["email"] }
-    assert_includes emails, mentee.email
-    assert_not_includes emails, other_mentee.email
+    ids = users.map { |u| u["id"] }
+    assert_includes ids, mentee.id.to_s
+    assert_not_includes ids, other_mentee.id.to_s
+    assert_empty users.filter_map { |u| u["email"] }
   end
 
   test "messageable users requires authentication" do

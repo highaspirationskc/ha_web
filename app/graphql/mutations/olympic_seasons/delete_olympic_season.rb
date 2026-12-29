@@ -2,7 +2,7 @@
 
 module Mutations
   module OlympicSeasons
-    class DeleteOlympicSeason < AuthenticatedMutation
+    class DeleteOlympicSeason < AdminMutation
       field :success, Boolean, null: false
       field :errors, [String], null: false
 

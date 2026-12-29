@@ -7,5 +7,9 @@ module Types
     field :children, [Types::MenteeType], null: false
     field :created_at, GraphQL::Types::ISO8601DateTime, null: false
     field :updated_at, GraphQL::Types::ISO8601DateTime, null: false
+
+    def children
+      admin_or_self?(object.user) ? object.children : []
+    end
   end
 end

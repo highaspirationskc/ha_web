@@ -29,6 +29,9 @@ module Mutations
         }
       end
 
+      # Lets the response include the user's own private fields
+      context[:current_user] = user
+
       token = AuthService.generate_token(user, device_name: input[:device_name])
 
       {

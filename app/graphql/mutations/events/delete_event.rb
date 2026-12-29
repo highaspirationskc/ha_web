@@ -2,7 +2,7 @@
 
 module Mutations
   module Events
-    class DeleteEvent < AuthenticatedMutation
+    class DeleteEvent < AdminMutation
       field :success, Boolean, null: false
       field :errors, [String], null: false
 

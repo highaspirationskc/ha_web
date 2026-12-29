@@ -2,7 +2,7 @@
 
 module Mutations
   module EventTypes
-    class CreateEventType < AuthenticatedMutation
+    class CreateEventType < AdminMutation
       graphql_name "CreateEventType"
       description "Create a new event type"
 
