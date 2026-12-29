@@ -68,7 +68,7 @@ git switch dev
 bin/setup
 ```
 
-`bin/setup` installs gems, creates the database, loads sample data and starts the server at <http://localhost:3000>. The first run takes about a minute. After that, start the app with `bin/dev`, which runs the server and the Tailwind watcher together.
+`bin/setup` installs gems, creates the database, loads sample data and starts the server at <http://localhost:3000>. The first run takes about a minute. After that, start the app with `bin/dev`, which runs the server and the Tailwind watcher together. To set up without starting the server, for example from a script or a coding agent, use `bin/setup --skip-server`.
 
 ### Sample accounts
 
@@ -114,7 +114,7 @@ Then send it with each request as `Authorization: Bearer <token>`. Tokens are st
 | Security scans | `bin/brakeman`, `bin/importmap audit` |
 | Run every check | `bin/ci` |
 | Open a console | `bin/rails console` |
-| Wipe and reseed the local database | `bin/setup --reset` |
+| Wipe and reseed the local database | `bin/setup --reset --skip-server` |
 
 ## How the code is organized
 
@@ -138,7 +138,7 @@ test/              Mirrors app/. Helpers such as create_mentor_user are in test_
 
 - **Roles are separate records.** A `User` has one profile: `Staff`, `Mentor`, `Mentee`, `Guardian` or `Volunteer`. An admin is a `Staff` record with `permission_level: "admin"`.
 - **Permissions live in one file,** `app/services/authorization.rb`. It holds the table of what each role can do, plus the rules for who can message whom. Check permissions with `user.can?(:edit, :events)`.
-- **The web app and the API are separate entry points.** They share models and services, but each does its own permission checks. A rule added to a controller does not protect the matching GraphQL mutation.
+- **The web app and the API are separate entry points.** They share models and services, but each does its own permission checks. A rule added to a controller does not protect the matching GraphQL mutation. The API is also stricter in places: managing teams, events, event types, seasons and event logs there needs an admin, while standard staff can do it in the web app.
 - **Points are a ledger.** A balance is the sum of `PointLog` rows, never a stored number. Checking in to an event or redeeming an incentive creates the row. Denied and refunded redemptions are left out of the sum.
 - **Seasons have no year.** An `OlympicSeason` stores only start and end days, and Winter crosses New Year. Use `OlympicSeasonService` for the dates. Balances cover the current season only.
 - **SEAS evaluations keep a copy of their questions.** Editing the questionnaire does not change evaluations already sent.
@@ -166,7 +166,9 @@ Dependabot opens grouped update pull requests against `dev` each week. Major ver
 | Workflow | `.github/workflows/deploy-dev.yml` | `.github/workflows/deploy.yml` |
 | Kamal config | `deploy.yml` plus `deploy.dev.yml` | `deploy.yml` |
 
-Pushing to `main` runs CI but does **not** deploy. Only the tag does.
+Pushing to `main` runs CI but does **not** deploy.
+
+Both workflows can also be started by hand from the GitHub Actions page. Starting `deploy.yml` that way deploys the chosen branch or tag straight to production, so treat it like pushing a tag.
 
 Both workflows run `bin/rails test`, then Kamal builds the Docker image, pushes it to Docker Hub and swaps the container once `/up` responds. Pending migrations run as the new container starts. A deploy takes about four minutes.
 
@@ -240,22 +242,23 @@ GitHub Actions settings:
 
 | Name | Used by |
 | --- | --- |
-| `RAILS_MASTER_KEY`, `HA_DEPLOY_KEY` (SSH) | Production |
+| `RAILS_MASTER_KEY` | Production, and the test step of both deploy workflows |
+| `HA_DEPLOY_KEY` (SSH) | Production |
 | `DEV_RAILS_MASTER_KEY`, `HA_DEV_DEPLOY_KEY` (SSH) | QA |
 | `KAMAL_REGISTRY_PASSWORD` (Docker Hub) | Both |
 | `DEV_DEPLOY_ENABLED` (a variable) | QA deploys only while this is `true` |
 
-**QA uses the real services.** There is one credentials file, so QA shares the SendGrid, Cloudflare and Firebase accounts with production. It can send real email, and links in that email point to the production site. Use test addresses there.
+**QA uses the real services.** There is one credentials file, so QA shares the SendGrid, Cloudflare and Firebase accounts with production. It can send real email, and links in that email point to the production site. Use test addresses there. It also means `DEV_RAILS_MASTER_KEY` has to hold the same key as `RAILS_MASTER_KEY`, despite the comments in the QA config, so change both together.
 
 ## Rules and gotchas
 
 For anyone changing this code, including coding agents:
 
-- **Never push a `v*` tag without explicit approval.** It is a production release.
+- **Never release to production without explicit approval.** That means no `v*` tags, no manual runs of `deploy.yml`, and no local `bin/kamal deploy`.
 - Start branches from `dev` and target `dev`. Only release pull requests go to `main`.
 - Never run `db:seed`, `db:seed:replant` or `db:reset` against production. Replant and reset delete everything, and the seeds create accounts with a public password.
 - This repository is public. Do not commit secrets or real people's data.
-- **Check permissions in every GraphQL field and mutation.** `AuthenticatedMutation` and `require_authentication!` only confirm that someone is signed in, not what they may do. Use `can?` and add a test for a role that should be refused.
+- **Check permissions in every GraphQL field and mutation.** `AuthenticatedMutation` and `require_authentication!` only confirm that someone is signed in, not what they may do. For admin-only work, inherit from `AdminMutation` or call `require_admin!`. In types, wrap personal data in `admin_or_self?`. Add a test for each role that should be refused, as in `test/graphql/admin_access_test.rb`.
 - Put logic that both clients need in `app/services`.
 - The mobile app calls the production API, and people may be on older versions. Add to the GraphQL schema freely, but do not rename or remove fields without checking `ha_mobile`.
 - A rollback leaves the new database schema in place, so write migrations that the previous version can run with.
