@@ -43,7 +43,7 @@ class TeamsMutationsTest < ActiveSupport::TestCase
     assert_empty errors
   end
 
-  test "staff can create team" do
+  test "staff cannot create team" do
     mutation = <<~GQL
       mutation($input: CreateTeamInput!) {
         createTeam(input: $input) {
@@ -63,15 +63,11 @@ class TeamsMutationsTest < ActiveSupport::TestCase
       }
     }, context: { current_user: @staff })
 
-    team = result.dig("data", "createTeam", "team")
-    errors = result.dig("data", "createTeam", "errors")
-
-    assert_not_nil team
-    assert_equal "Staff Team", team["name"]
-    assert_empty errors
+    assert_includes result["errors"].first["message"], "Admin access required"
+    assert_not Team.exists?(name: "Staff Team")
   end
 
-  test "mentor can create team" do
+  test "mentor cannot create team" do
     mutation = <<~GQL
       mutation($input: CreateTeamInput!) {
         createTeam(input: $input) {
@@ -91,12 +87,8 @@ class TeamsMutationsTest < ActiveSupport::TestCase
       }
     }, context: { current_user: @mentor })
 
-    team = result.dig("data", "createTeam", "team")
-    errors = result.dig("data", "createTeam", "errors")
-
-    assert_not_nil team
-    assert_equal "Mentor Team", team["name"]
-    assert_empty errors
+    assert_includes result["errors"].first["message"], "Admin access required"
+    assert_not Team.exists?(name: "Mentor Team")
   end
 
   test "create team with icon" do

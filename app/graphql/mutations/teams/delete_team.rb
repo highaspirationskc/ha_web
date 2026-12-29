@@ -2,7 +2,7 @@
 
 module Mutations
   module Teams
-    class DeleteTeam < AuthenticatedMutation
+    class DeleteTeam < AdminMutation
       field :success, Boolean, null: false
       field :errors, [String], null: false
 

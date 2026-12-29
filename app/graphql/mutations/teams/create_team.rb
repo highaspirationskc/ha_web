@@ -2,7 +2,7 @@
 
 module Mutations
   module Teams
-    class CreateTeam < AuthenticatedMutation
+    class CreateTeam < AdminMutation
       argument :input, Types::CreateTeamInput, required: true
 
       field :team, Types::TeamType, null: true

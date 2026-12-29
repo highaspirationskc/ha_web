@@ -97,7 +97,7 @@ module Types
     # Event Logs
     field :event_logs, [Types::EventLogType], null: false, description: "List all event logs"
     def event_logs
-      require_authentication!
+      require_admin!
       EventLog.all
     end
 
@@ -105,14 +105,14 @@ module Types
       argument :id, ID, required: true
     end
     def event_log(id:)
-      require_authentication!
+      require_admin!
       EventLog.find_by(id: id)
     end
 
     # Family Members
     field :family_members, [Types::FamilyMemberType], null: false, description: "List all family member relationships"
     def family_members
-      require_authentication!
+      require_admin!
       FamilyMember.all
     end
 
@@ -120,14 +120,14 @@ module Types
       argument :id, ID, required: true
     end
     def family_member(id:)
-      require_authentication!
+      require_admin!
       FamilyMember.find_by(id: id)
     end
 
     # Users
     field :users, [Types::UserType], null: false, description: "List all users"
     def users
-      require_authentication!
+      require_admin!
       User.all
     end
 
@@ -135,7 +135,7 @@ module Types
       argument :id, ID, required: true
     end
     def user(id:)
-      require_authentication!
+      require_admin!
       User.find_by(id: id)
     end
 
@@ -250,6 +250,11 @@ module Types
     def require_authentication!
       return if context[:current_user]
       raise GraphQL::ExecutionError, "Authentication required"
+    end
+
+    def require_admin!
+      require_authentication!
+      raise GraphQL::ExecutionError, "Admin access required" unless context[:current_user].admin?
     end
 
     def find_current_olympic_season(date)

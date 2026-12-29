@@ -2,7 +2,7 @@
 
 module Mutations
   module Events
-    class UpdateEvent < AuthenticatedMutation
+    class UpdateEvent < AdminMutation
       description "Update an existing event"
 
       argument :input, Types::UpdateEventInput, required: true

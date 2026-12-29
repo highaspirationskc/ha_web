@@ -2,7 +2,7 @@
 
 module Mutations
   module EventLogs
-    class CreateEventLog < AuthenticatedMutation
+    class CreateEventLog < AdminMutation
       description "Create a new event log"
 
       argument :input, Types::CreateEventLogInput, required: true

@@ -2,7 +2,7 @@
 
 module Mutations
   module Events
-    class CreateEvent < AuthenticatedMutation
+    class CreateEvent < AdminMutation
       description "Create a new event"
 
       argument :input, Types::CreateEventInput, required: true

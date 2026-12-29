@@ -2,7 +2,7 @@
 
 module Mutations
   module OlympicSeasons
-    class CreateOlympicSeason < AuthenticatedMutation
+    class CreateOlympicSeason < AdminMutation
       description "Create a new olympic season"
 
       argument :input, Types::CreateOlympicSeasonInput, required: true

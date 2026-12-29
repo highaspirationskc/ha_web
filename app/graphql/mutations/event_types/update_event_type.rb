@@ -2,7 +2,7 @@
 
 module Mutations
   module EventTypes
-    class UpdateEventType < AuthenticatedMutation
+    class UpdateEventType < AdminMutation
       graphql_name "UpdateEventType"
       description "Update an existing event type"
 

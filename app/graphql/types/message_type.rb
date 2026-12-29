@@ -17,6 +17,13 @@ module Types
     field :is_reply, Boolean, null: false
     field :is_read, Boolean, null: false, description: "Whether the current user has read this message"
 
+    def recipients
+      viewer = context[:current_user]
+      return object.recipients if admin? || object.author == viewer
+
+      object.visible_recipients_for(viewer)
+    end
+
     def is_reply
       object.reply?
     end
