@@ -79,8 +79,6 @@ Rails.application.routes.draw do
     end
     resources :seas_questions, except: [:index, :show]
   end
-  resources :event_registrations
-  resources :event_logs
   resources :teams do
     member do
       post :add_member
