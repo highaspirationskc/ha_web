@@ -218,7 +218,7 @@ Kamal commands run from your machine and need SSH access to the server, plus a `
 
 **Without `-d dev`, every Kamal command acts on production.** Deploy through GitHub Actions rather than with a local `kamal deploy`.
 
-**Data:** all databases are SQLite files in a Docker volume on the server: `ha_web_storage` in production and `ha_web_dev_storage` on QA. This repository does not set up any backups.
+**Data:** all databases are SQLite files in a Docker volume on the server: `ha_web_storage` in production and `ha_web_dev_storage` on QA. Backups are handled by the hosting provider, not by this repository, so keep them turned on if you change the hosting plan or move servers.
 
 **Background jobs** run inside the web process. Scheduled in production and QA, in Central Time:
 
